@@ -14,6 +14,7 @@
   function draw(){frame=0;if(preference.matches)return;const h=innerHeight;if(chant){const r=chant.getBoundingClientRect();if(r.bottom>0&&r.top<h){const progress=Math.max(0,Math.min(1,(h-r.top)/(h+r.height)));chant.querySelectorAll('.chant-line').forEach((line,i)=>{const shift=(1-progress*2)*(i%2?-1:1)*(innerWidth<761?10:45);line.style.transform=`translateX(${shift}px)`;line.style.opacity=String(Math.min(1,.55+progress*1.5-i*.07));});}}if(portrait&&innerWidth>760){const r=portrait.parentElement.getBoundingClientRect();if(r.bottom>0&&r.top<h)portrait.style.transform=`scale(1.045) translateY(${Math.max(-12,Math.min(12,(h/2-r.top-r.height/2)*.035))}px)`;}}
   function requestDraw(){if(!frame)frame=requestAnimationFrame(draw)}addEventListener('scroll',requestDraw,{passive:true});addEventListener('resize',requestDraw,{passive:true});requestDraw();
   preference.addEventListener('change',()=>{for(const a of animations)a.cancel();if(preference.matches){observer.disconnect();document.querySelectorAll('.chant-line').forEach(el=>{el.style.transform='';el.style.opacity=''});if(portrait)portrait.style.transform=''}else requestDraw()});
-  addEventListener('pagehide',()=>{observer.disconnect();mutation.disconnect();cancelAnimationFrame(frame)},{once:true});
+  addEventListener('pagehide',e=>{cancelAnimationFrame(frame);frame=0;if(!e.persisted){observer.disconnect();mutation.disconnect();}});
+  addEventListener('pageshow',requestDraw);
 })();
 
